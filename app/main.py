@@ -136,3 +136,6 @@ col4.metric(
     "Flagged state-quarters",
     flagged_value,
 )
+
+
+st.caption("Totals add only the states with data. Empty values are never shown as zero.")
