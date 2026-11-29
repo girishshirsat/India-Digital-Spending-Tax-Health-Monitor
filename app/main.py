@@ -17,6 +17,9 @@ from app.components.filters import (
     state_filter,
 )
 
+from app.components.queries import load_geo
+from app.components.charts import upi_map
+
 
 # Page title
 st.title("India Digital Spending & Tax Health Monitor")
@@ -139,3 +142,10 @@ col4.metric(
 
 
 st.caption("Totals add only the states with data. Empty values are never shown as zero.")
+
+
+period = df[(df["year"] == year) & (df["quarter"] == quarter)].copy()
+period["amount_text"] = period["total_amount"].apply(format_rupees)
+
+st.subheader("UPI amount by state")
+st.plotly_chart(upi_map(period, load_geo()), use_container_width=True)
