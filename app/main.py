@@ -62,19 +62,41 @@ if state != "All states":
     view = view[view["state_name"] == state]
 
 
+
+def format_rupees(value):
+    if value >= 1e12:
+        return f"₹{value / 1e12:.2f} lakh crore"
+    elif value >= 1e7:
+        return f"₹{value / 1e7:.2f} crore"
+    else:
+        return f"₹{value:,.2f}"
+
+
+def format_transactions(value):
+    if value >= 1e7:
+        return f"{value / 1e7:.2f} crore"
+    elif value >= 1e5:
+        return f"{value / 1e5:.2f} lakh"
+    else:
+        return f"{value:,.0f}"
+
 # KPI Card 1: UPI amount
 col1, col2 = st.columns(2)
 
+upi_amount = view["total_amount"].sum()
+
 col1.metric(
-    "UPI amount (₹ lakh crore)",
-    f"{view['total_amount'].sum() / 1e12:.2f}",
+    "UPI amount",
+    format_rupees(upi_amount),
 )
 
 
 # KPI Card 2: UPI transactions
+upi_transactions = view["total_count"].sum()
+
 col2.metric(
-    "UPI transactions (crore)",
-    f"{view['total_count'].sum() / 1e7:.2f}",
+    "UPI transactions",
+    format_transactions(upi_transactions),
 )
 
 
