@@ -1,19 +1,116 @@
+
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
-from app.components.queries import get_state_quarter_metrics
-from app.components.filters import year_filter, quarter_filter, state_filter
 
+from app.components.queries import (
+    get_state_quarter_metrics,
+    get_divergence_scores,
+)
+
+from app.components.filters import (
+    year_filter,
+    quarter_filter,
+    state_filter,
+)
+
+
+# Page title
 st.title("India Digital Spending & Tax Health Monitor")
 
+
+# Load data
 df = get_state_quarter_metrics()
+scores = get_divergence_scores()
+
+
+# Filters
 year = year_filter(df)
-st.write("Selected year:", year)
+quarter = quarter_filter(df)
+state = state_filter(df)
 
-quarter=quarter_filter(df)
-st.write("Selected quarter:", quarter)
 
-state=state_filter(df)
-st.write("Selected state:", state)
+# Overall headline (across all years)
+scored = int(scores["divergence_score"].notna().sum())
+flagged = int((scores["flag"] == True).sum())
+share = flagged / scored * 100 if scored > 0 else 0
+
+st.subheader(
+    f"UPI growth and GST filing growth diverged beyond the defined threshold "
+    f"in {flagged} of {scored} state-quarters ({share:.2f}%)."
+)
+
+st.caption(
+    "This headline summarises divergence across all years (2019–2024). "
+    "Flagged means the divergence score is above 1.5 or below -1.5. "
+    "The score is the UPI growth z-score minus the GST filing growth z-score, "
+    "compared with other states in the same quarter. "
+    "Association, not causation."
+)
+
+
+# Apply filters to state-quarter metrics
+view = df[
+    (df["year"] == year) &
+    (df["quarter"] == quarter)
+]
+
+if state != "All states":
+    view = view[view["state_name"] == state]
+
+
+# KPI Card 1: UPI amount
+col1, col2 = st.columns(2)
+
+col1.metric(
+    "UPI amount (₹ lakh crore)",
+    f"{view['total_amount'].sum() / 1e12:.2f}",
+)
+
+
+# KPI Card 2: UPI transactions
+col2.metric(
+    "UPI transactions (crore)",
+    f"{view['total_count'].sum() / 1e7:.2f}",
+)
+
+
+# KPI Card 3: GSTR-3B returns filed
+col3, col4 = st.columns(2)
+
+if view["gstr3b_total_filed"].notna().sum() == 0:
+    gstr3b_value = "No data"
+else:
+    gstr3b_value = f"{view['gstr3b_total_filed'].sum():,.0f}"
+
+col3.metric(
+    "GSTR-3B returns filed",
+    gstr3b_value,
+)
+
+
+# KPI Card 4: Flagged state-quarters
+score_view = scores[
+    (scores["year"] == year) &
+    (scores["quarter"] == quarter)
+]
+
+if state != "All states":
+    score_view = score_view[
+        score_view["state_name"] == state
+    ]
+
+if score_view["divergence_score"].notna().sum() == 0:
+    flagged_value = "No data"
+else:
+    flagged_value = int(
+        (score_view["flag"] == True).sum()
+    )
+
+col4.metric(
+    "Flagged state-quarters",
+    flagged_value,
+)
