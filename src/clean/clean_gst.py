@@ -86,6 +86,11 @@ def to_quarters(df):
     group_cols = ["state", "year", "quarter", "return_type"]
     quarterly = data.groupby(group_cols, as_index=False)[COUNT_COLS].sum(min_count=1)
 
+    ladakh_early = (quarterly["state"] == "ladakh") & (quarterly["year"] < 2020)
+    zero_count = int((quarterly.loc[ladakh_early, COUNT_COLS] == 0).sum().sum())
+    quarterly.loc[ladakh_early, COUNT_COLS] = float("nan")
+    logger.info(f"Ladakh before 2020: set {zero_count} zero values to empty")
+    
     assert not quarterly.duplicated(subset=group_cols).any(), "Duplicate quarter rows found"
     logger.info(f"Aggregated to {len(quarterly)} quarterly rows")
 
