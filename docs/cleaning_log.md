@@ -32,7 +32,7 @@ the reason and the number of rows affected. The cleaning code is in
 | Recomputed `filing_pct` as `on_time / eligible x 100` from the summed counts | Percentages cannot be added or averaged. It is empty where eligible taxpayers = 0 | 1,998 valid values |
 | Set a negative `on_time` value to empty, set `filing_pct` to empty and flagged it (`invalid_negative`) | A count of taxpayers cannot be negative, and a 0 would look like a real number | 1 row: Lakshadweep 2020 Q4, GSTR-3B |
 | Flagged a quarter where eligible taxpayers = 0 but returns filed above 0 (`suspect_zero_eligible`) | The zero looks like a placeholder, so the percentage cannot be trusted. `total_filed` is kept | 1 row (11 monthly rows before summing) |
-| Kept empty values empty and did not fill them | The source has no data for those months | 6 rows have no `total_filed`, all Ladakh |
+| Kept empty values empty and did not fill them | The source has no data for those months | 16 rows have no `total_filed`, all Ladakh |
 
 ## CPI
 
@@ -50,7 +50,7 @@ the reason and the number of rows affected. The cleaning code is in
 
 ## Known limitations
 
-- **Ladakh:** its monthly GST values are empty from July 2017 to February 2020, because it was not yet a separate territory. After summing, 6 rows have no `total_filed`. It has no CPI at all, so it has no real growth.
+- **Ladakh:** In the raw GSTR-3B data, total_filed values are zero from July 2017 to March 2019, empty from April to December 2019, and contain actual numbers from January 2020 onward. GSTR-1 was checked in the cleaned file only. The cleaning step sets Ladakh's GST counts before 2020 to empty (22 values changed). In the final table, there are 0 zero rows and 16 empty rows for Ladakh. It has no CPI data, so real growth cannot be calculated.
 - **Arunachal Pradesh:** `cpi_yoy` is empty for every quarter, so real growth is empty for it. Its PhonePe and GST data stay in the tables.
 - **2020 Q2:** April and May 2020 are missing in the CPI source for all states, so yearly inflation is empty for 2020 Q2 and 2021 Q2 in almost every state.
 - **Different measures:** PhonePe gives rupees, and GST gives filing counts, not rupees.
