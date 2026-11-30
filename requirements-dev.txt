@@ -1,0 +1,9 @@
+-r requirements.txt
+requests
+beautifulsoup4
+lxml
+openpyxl
+pyarrow
+pytest
+jupyterlab
+geopandas==1.2.0
