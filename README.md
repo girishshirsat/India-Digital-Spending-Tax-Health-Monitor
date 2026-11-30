@@ -2,7 +2,7 @@
 
 How digital payments, GST filing and prices relate across Indian states, 2018 to 2024.
 
-**Live app:** <<PASTE LINK AFTER DEPLOY, or delete this line>>
+**Live app:** <https://india-digital-spending-and-tax-health-monitor.streamlit.app/>
 
 ## Question
 Do states where UPI spending grows fast also show matching growth in GST filings, after adjusting for inflation?
