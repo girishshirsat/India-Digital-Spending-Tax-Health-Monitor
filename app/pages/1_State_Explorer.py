@@ -48,7 +48,7 @@ fig1 = px.line(
     labels={"period": "Quarter", "amount_crore": "UPI amount (₹ crore)"},
 )
 fig1.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-st.plotly_chart(fig1, use_container_width=True)
+st.plotly_chart(fig1, width="stretch")
 
 first = data.iloc[0]
 st.caption(
@@ -66,7 +66,7 @@ fig2.for_each_trace(
     lambda t: t.update(name={"gstr1_total_filed": "GSTR-1", "gstr3b_total_filed": "GSTR-3B"}[t.name])
 )
 fig2.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width="stretch")
 st.caption("A gap in a line means no data, not zero.")
 # YOUR TAKEAWAY for chart 2 goes here: one sentence, computed from `data`, no cause words.
 

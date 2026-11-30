@@ -54,7 +54,7 @@ fig1 = px.bar(
     labels={"flagged_quarters": "Flagged quarters", "state_name": ""},
 )
 fig1.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-st.plotly_chart(fig1, use_container_width=True)
+st.plotly_chart(fig1, width="stretch")
 # YOUR TAKEAWAY for chart 1: one sentence, from `top`, no cause words.
 
 # Chart 2: score over time for one state
@@ -72,7 +72,7 @@ else:
     fig2.add_hline(y=1.5, line_dash="dash")
     fig2.add_hline(y=-1.5, line_dash="dash")
     fig2.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
     st.caption("A gap in the line means no score for that quarter. Dashed lines mark 1.5 and -1.5.")
     # YOUR TAKEAWAY for chart 2: one sentence, from `s`, no cause words.
 
@@ -96,7 +96,7 @@ fig3 = px.bar(
             "quarters": "State-quarters used"},
 )
 fig3.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-st.plotly_chart(fig3, use_container_width=True)
+st.plotly_chart(fig3, width="stretch")
 st.caption("Real growth = UPI amount YoY % minus CPI YoY %. It is approximate. Missing CPI leaves fewer state-quarters in 2020 and 2021.")
 # YOUR TAKEAWAY for chart 3: one sentence, from `by_year`, no cause words.
 

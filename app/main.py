@@ -150,4 +150,25 @@ period = df[(df["year"] == year) & (df["quarter"] == quarter)].copy()
 period["amount_text"] = period["total_amount"].apply(format_rupees)
 
 st.subheader("UPI amount by state")
-st.plotly_chart(upi_map(period, load_geo()), use_container_width=True)
+st.plotly_chart(upi_map(period, load_geo()), width="stretch")
+
+st.subheader("Top 3 states by UPI amount")
+
+top_3 = period.sort_values(
+    "total_amount",
+    ascending=False
+).head(3)
+
+top_3_names = ", ".join(
+    top_3["state_name"].str.title()
+)
+
+top_3_share = (
+    top_3["total_amount"].sum()
+    / period["total_amount"].sum()
+) * 100
+
+st.caption(
+    f"{top_3_names} account for {top_3_share:.2f}% "
+    "of total UPI amount in this quarter."
+)
