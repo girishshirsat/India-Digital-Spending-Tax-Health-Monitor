@@ -14,3 +14,10 @@ def format_transactions(value):
         return f"{value / 1e5:.2f} lakh"
     else:
         return f"{value:,.0f}"
+
+
+
+def pretty_state(name):
+    if name == "All states":
+        return name
+    return name.title().replace(" And ", " and ")

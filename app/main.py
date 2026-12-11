@@ -12,16 +12,16 @@ st.set_page_config(
     layout="wide",
 )
 
-from app.components.formatters import format_rupees, format_transactions
+from app.components.charts import CONFIG, upi_map
+from app.components.filters import quarter_filter, state_filter, year_filter
+from app.components.formatters import format_rupees, format_transactions, pretty_state
+from app.components.kpi import flagged_series, kpi_card, quarterly_sum, window
 from app.components.queries import (
-    get_state_quarter_metrics,
     get_divergence_scores,
+    get_state_quarter_metrics,
     load_geo,
 )
-from app.components.filters import year_filter, quarter_filter, state_filter
-from app.components.charts import upi_map
-from app.components.kpi import kpi_card, quarterly_sum, flagged_series, window
-from app.components.style import inject_css, header, insight, panel_title, note
+from app.components.style import header, inject_css, insight, note, panel_title
 
 inject_css()
 
@@ -34,7 +34,7 @@ year = year_filter(df)
 quarter = quarter_filter(df)
 state = state_filter(df)
 
-# ---------- Filtered views (same logic as before) ----------
+# ---------- Filtered views ----------
 period = df[(df["year"] == year) & (df["quarter"] == quarter)].copy()
 period["amount_text"] = period["total_amount"].apply(format_rupees)
 
@@ -60,14 +60,14 @@ def split_unit(text):
     return (parts[0], parts[1]) if len(parts) == 2 else (text, "")
 
 
-# ---------- One-screen layout: left = header, headline, KPIs | right = map ----------
+# ---------- Layout: left = header, headline, KPIs | right = map ----------
 left, right = st.columns([3, 2], gap="medium")
 
 with left:
     header(
         "India Digital Spending & Tax Health Monitor",
         "How UPI payment growth compares with GST filing growth across Indian states.",
-        f"Reporting period: Q{quarter} {year} · {state}",
+        f"Reporting period: Q{quarter} {year} · {pretty_state(state)}",
     )
 
     if period["total_amount"].notna().sum() == 0:
@@ -113,17 +113,26 @@ with left:
         kpi_card(row2[1], "Flagged state-quarters", "No data", empty=True)
     else:
         n_flagged = int((score_view["flag"] == True).sum())
+        # A flag is a place to look, not a good or bad result, so the colour is neutral.
         kpi_card(row2[1], "Flagged state-quarters", n_flagged,
                  series=window(flagged_series(score_hist), year, quarter),
-                 delta_kind="abs", good_when_up=False, alert=n_flagged > 0)
+                 delta_kind="abs", neutral=True)
 
     note("Totals add only the states with data. Empty values are never shown as zero.")
 
 with right:
     with st.container(border=True):
         panel_title("UPI amount by state", f"Q{quarter} {year}, grouped into five bands")
-        st.plotly_chart(upi_map(period, load_geo()), width="stretch")
+        st.plotly_chart(upi_map(period, load_geo()), width="stretch", config=CONFIG)
 
+        # Takeaway for the map, computed from the data for the chosen quarter
+        top_3 = period.dropna(subset=["total_amount"]).nlargest(3, "total_amount")
+        names = ", ".join(pretty_state(s) for s in top_3["state_name"])
+        top_3_share = top_3["total_amount"].sum() / period["total_amount"].sum() * 100
+        st.caption(
+            f"{names} account for {top_3_share:.2f}% of total UPI amount "
+            f"in Q{quarter} {year}."
+        )
 
 
 

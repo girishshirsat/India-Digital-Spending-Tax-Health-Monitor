@@ -34,6 +34,14 @@ header[data-testid="stHeader"] { height: 2.5rem; background: transparent; }
 [data-testid="stSidebar"] label { color: #CBD5E1; font-size: 0.8rem; font-weight: 500; }
 [data-testid="stSidebar"] hr { border-color: var(--navy-border); }
 
+/* Sidebar close arrow: light on navy */
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stSidebarCollapseButton"] span,
+[data-testid="stSidebarHeader"] button,
+[data-testid="stSidebarHeader"] svg,
+[data-testid="stSidebarHeader"] span { color: #E2E8F0 !important; fill: #E2E8F0 !important; }
+
 [data-testid="stSidebar"] [data-baseweb="select"] > div {
     background: var(--navy-input);
     border: 1px solid var(--navy-border);

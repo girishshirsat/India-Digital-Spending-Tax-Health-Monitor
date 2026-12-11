@@ -7,15 +7,23 @@ TEXT = "#1F2937"
 MUTED = "#6B7280"
 GRID = "#E5E7EB"
 PRIMARY = "#2563EB"
+GRAY = "#94A3B8"
+AMBER = "#F59E0B"
+RED = "#EF4444"
 
 GROUPS = ["Lowest", "Low", "Middle", "High", "Highest"]
 # Five blue steps, light to dark, built around the primary blue
 BANDS = ["#DBEAFE", "#93C5FD", "#60A5FA", "#2563EB", "#1E3A8A"]
 
+# Pass this to every st.plotly_chart(..., config=CONFIG).
+# No toolbar and no scroll-zoom, so a visitor cannot zoom a chart by accident.
+CONFIG = {"displayModeBar": False, "scrollZoom": False}
+
 
 def _base_layout(fig, height):
     fig.update_layout(
         height=height,
+        dragmode=False,
         margin=dict(l=0, r=0, t=0, b=0),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
@@ -53,19 +61,16 @@ def upi_map(period_df, geo, height=390):
     return fig
 
 
-GRAY = "#94A3B8"
-
-
 def _line_layout(fig, periods, y_title, height):
     _base_layout(fig, height)
     fig.update_layout(margin=dict(l=0, r=8, t=8, b=0))
     fig.update_xaxes(
-        type="category", showgrid=False, linecolor=GRID,
+        type="category", showgrid=False, linecolor=GRID, fixedrange=True,
         tickmode="array", tickvals=list(periods[::4]),   # one tick per year
         tickfont=dict(size=11, color=MUTED),
     )
     fig.update_yaxes(
-        gridcolor=GRID, zeroline=False, linecolor="rgba(0,0,0,0)",
+        gridcolor=GRID, zeroline=False, linecolor="rgba(0,0,0,0)", fixedrange=True,
         tickfont=dict(size=11, color=MUTED),
         title=dict(text=y_title, font=dict(size=11, color=MUTED)),
     )
@@ -97,6 +102,7 @@ def gst_trend(data, height=215):
             go.Scatter(
                 x=data["period"], y=data[col], name=name, mode="lines",
                 line=dict(color=color, width=2.5, shape="spline"),
+                connectgaps=False,
                 hovertemplate="%{y:,.0f}<extra>" + name + "</extra>",
             )
         )
@@ -108,10 +114,6 @@ def gst_trend(data, height=215):
                     font=dict(size=12, color=MUTED)),
     )
     return fig
-
-
-AMBER = "#F59E0B"
-RED = "#EF4444"
 
 
 def flagged_states_bar(top, height=175):
@@ -129,8 +131,8 @@ def flagged_states_bar(top, height=175):
     )
     _base_layout(fig, height)
     fig.update_layout(margin=dict(l=0, r=24, t=4, b=0), bargap=0.3)
-    fig.update_xaxes(visible=False)
-    fig.update_yaxes(title_text="", showgrid=False, linecolor=GRID,
+    fig.update_xaxes(visible=False, fixedrange=True)
+    fig.update_yaxes(title_text="", showgrid=False, linecolor=GRID, fixedrange=True,
                      tickfont=dict(size=11, color=TEXT))
     return fig
 
@@ -142,6 +144,7 @@ def score_trend(s, height=175):
         go.Scatter(
             x=s["period"], y=s["divergence_score"], mode="lines",
             line=dict(color=PRIMARY, width=2.5),
+            connectgaps=False,
             hovertemplate="%{x}<br>Score %{y:.2f}<extra></extra>",
         )
     )
@@ -165,13 +168,12 @@ def real_growth_bar(by_year, height=175):
     )
     _base_layout(fig, height)
     fig.update_layout(margin=dict(l=0, r=8, t=4, b=0), bargap=0.4)
-    fig.update_xaxes(type="category", showgrid=False, linecolor=GRID,
+    fig.update_xaxes(type="category", showgrid=False, linecolor=GRID, fixedrange=True,
                      tickfont=dict(size=11, color=MUTED))
-    fig.update_yaxes(gridcolor=GRID, zeroline=True, zerolinecolor=GRID,
+    fig.update_yaxes(gridcolor=GRID, zeroline=True, zerolinecolor=GRID, fixedrange=True,
                      tickfont=dict(size=11, color=MUTED),
                      title=dict(text="Percentage points", font=dict(size=11, color=MUTED)))
     return fig
-
 
 
 

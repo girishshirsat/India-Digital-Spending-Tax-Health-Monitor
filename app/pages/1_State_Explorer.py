@@ -13,9 +13,9 @@ st.set_page_config(
     layout="wide",
 )
 
-from app.components.charts import gst_trend, upi_trend
+from app.components.charts import CONFIG, gst_trend, upi_trend
 from app.components.filters import state_filter
-from app.components.formatters import format_rupees
+from app.components.formatters import format_rupees, pretty_state
 from app.components.kpi import kpi_card, window
 from app.components.queries import get_divergence_scores, get_state_quarter_metrics
 from app.components.style import header, inject_css, insight, note, panel_title
@@ -24,6 +24,7 @@ inject_css()
 
 TITLE = "State Explorer"
 SUBTITLE = "UPI amount, GST filings and divergence flags for one state."
+AXIS_NOTE = "Axis labels mark the first quarter of each year. Hover over the line to see every quarter."
 
 
 def money(value):
@@ -57,16 +58,17 @@ drops = data[data["big_drop"] == True]
 
 first = data.iloc[0]
 last = data.iloc[-1]
+name = pretty_state(state)
 
-# ---------- One-screen layout ----------
+# ---------- Layout ----------
 # top: header, headline, KPIs (full width)
 # bottom: UPI chart | GST chart | large drops
-header(TITLE, SUBTITLE, f"{state.title()} · {first['period']} to {last['period']}")
+header(TITLE, SUBTITLE, f"{name} · {first['period']} to {last['period']}")
 
 if scored > 0:
-    headline = f"{state.title()}: {flagged} of {scored} scored quarters were flagged."
+    headline = f"{name}: {flagged} of {scored} scored quarters were flagged."
 else:
-    headline = f"{state.title()}: no divergence scores for this state."
+    headline = f"{name}: no divergence scores for this state."
 insight(headline, "Flagged means the divergence score is above 1.5 or below -1.5.")
 
 c1, c2, c3 = st.columns(3)
@@ -82,34 +84,37 @@ else:
         sparkline=False,
     )
 
+# Flags and drops are places to look, not good or bad results: no alert colour.
 if scored > 0:
-    kpi_card(c2, "Flagged quarters", f"{flagged} of {scored}",
-             alert=flagged > 0, sparkline=False)
+    kpi_card(c2, "Flagged quarters", f"{flagged} of {scored}", sparkline=False)
 else:
     kpi_card(c2, "Flagged quarters", "No data", empty=True, sparkline=False)
 
-kpi_card(c3, "Large quarterly drops", len(drops),
-         alert=len(drops) > 0, sparkline=False)
+kpi_card(c3, "Large quarterly drops", len(drops), sparkline=False)
 
 col_upi, col_gst, col_drops = st.columns([5, 5, 3], gap="medium")
 
 # Chart 1: UPI amount over time
 with col_upi:
     with st.container(border=True):
+        # YOUR TAKEAWAY for chart 1: rewrite this sentence in your own words.
         panel_title(
             "UPI amount over time",
-            f"{state.title()}'s UPI amount was {money(first['total_amount'])} in "
+            f"{name}'s UPI amount was {money(first['total_amount'])} in "
             f"{first['period']} and {money(last['total_amount'])} in {last['period']}.",
         )
-        st.plotly_chart(upi_trend(data), width="stretch")
+        st.plotly_chart(upi_trend(data), width="stretch", config=CONFIG)
+        note(AXIS_NOTE)
 
 # Chart 2: GST returns filed over time
 with col_gst:
     with st.container(border=True):
+        # YOUR TAKEAWAY for chart 2: replace the text below with one sentence,
+        # computed from `data`, with no cause words.
         panel_title("GST returns filed over time",
                     "A gap in a line means no data, not zero.")
-        st.plotly_chart(gst_trend(data), width="stretch")
-        # YOUR TAKEAWAY for chart 2 goes here: one sentence, computed from `data`, no cause words.
+        st.plotly_chart(gst_trend(data), width="stretch", config=CONFIG)
+        note(AXIS_NOTE)
 
 # Large drops
 with col_drops:
@@ -125,7 +130,6 @@ with col_drops:
                          height=min(35 * (len(table) + 1) + 3, 150))
         note("Association, not causation. PhonePe covers about 45% of UPI volume. "
              "GST data counts filings, not rupees.")
-
 
 
 

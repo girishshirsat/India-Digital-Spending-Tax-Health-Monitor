@@ -84,7 +84,7 @@ def _sparkline(series):
 
 def kpi_card(column, label, value, unit="", series=None, *,
              delta_kind="pct", good_when_up=True, alert=False, empty=False,
-             sparkline=True):
+             sparkline=True, neutral=False):
     """Draw one KPI card inside `column`.
 
     sparkline    False to hide the sparkline (the change is still shown)
@@ -99,7 +99,7 @@ def kpi_card(column, label, value, unit="", series=None, *,
         if change == 0:
             cls, arrow = "", "–"
         else:
-            cls = "up" if (change > 0) == good_when_up else "down"
+            cls = "" if neutral else ("up" if (change > 0) == good_when_up else "down")
             arrow = "▲" if change > 0 else "▼"
         amount = f"{abs(change):.1f}%" if delta_kind == "pct" else f"{abs(change):,.0f}"
         delta_html = (
